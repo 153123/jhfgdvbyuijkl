@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的思考笔记 - 张悦的个人作品集</title>
+    <style>
+        :root {
+            --gold: #d4a843;
+            --rose: #e91e63;
+            --purple: #7c4dff;
+            --cyan: #00e5ff;
+            --glass: rgba(255, 255, 255, 0.04);
+            --radius: 20px;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            color: #fff; background: #0f0f1a;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(124, 77, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(233, 30, 99, 0.04) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+
+        #particles-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(15, 15, 26, 0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0 20px;
+        }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .logo {
+            font-size: 1.5rem; font-weight: bold;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; text-decoration: none; position: relative;
+        }
+        .logo::before {
+            content: ''; position: absolute; left: -28px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            border-radius: 50%; opacity: 0.8;
+        }
+        .nav-links { display: flex; list-style: none; gap: 40px; }
+        .nav-links a {
+            text-decoration: none; color: rgba(255,255,255,0.7); font-size: 1rem; font-weight: 500;
+            padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--rose));
+            transition: all 0.3s ease; transform: translateX(-50%);
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 80%; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+        .hamburger span { display: block; width: 25px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; }
+
+        .main-content { padding-top: 90px; min-height: calc(100vh - 60px); position: relative; z-index: 1; }
+
+        /* ========== 页面标题 ========== */
+        .page-header { text-align: center; padding: 60px 0 40px; position: relative; }
+        .page-title {
+            font-size: 3.5rem; font-weight: 800; letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff 30%, var(--gold) 60%, var(--rose) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-subtitle {
+            color: rgba(255,255,255,0.5); font-size: 1.1rem; margin-top: 15px;
+            letter-spacing: 6px; text-transform: uppercase;
+        }
+        .page-title-decoration {
+            display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 25px;
+        }
+        .page-title-decoration .line {
+            width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold));
+        }
+        .page-title-decoration .line:last-child {
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+        .page-title-decoration .diamond {
+            width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg);
+        }
+
+        /* ========== 时间线布局 ========== */
+        .timeline { position: relative; max-width: 900px; margin: 0 auto; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--gold), var(--rose), transparent);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex; justify-content: flex-end;
+            padding-right: 50%; position: relative;
+            margin-bottom: 50px;
+        }
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0; padding-left: 50%;
+        }
+
+        .timeline-dot {
+            position: absolute; left: 50%; top: 10px;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            border: 3px solid #0f0f1a;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px rgba(212,168,67,0.4);
+            z-index: 2;
+        }
+
+        .timeline-content {
+            max-width: 380px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: var(--radius);
+            padding: 30px;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212,168,67,0.2);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+        .timeline-content::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--rose));
+            border-radius: var(--radius) var(--radius) 0 0;
+            opacity: 0.6;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content { margin-right: 40px; }
+        .timeline-item:nth-child(even) .timeline-content { margin-left: 40px; }
+
+        .timeline-date {
+            font-size: 0.75rem; color: var(--gold); letter-spacing: 2px;
+            text-transform: uppercase; margin-bottom: 10px;
+        }
+        .timeline-title {
+            font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 40%, var(--gold) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .timeline-text {
+            font-size: 0.95rem; color: rgba(255,255,255,0.65);
+            line-height: 1.8; text-align: justify;
+        }
+        .timeline-text strong { color: var(--gold); }
+
+        /* 引用样式 */
+        .quote-block {
+            max-width: 900px; margin: 60px auto;
+            padding: 40px 50px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+            border-left: 4px solid var(--gold);
+            border-radius: 0 var(--radius) var(--radius) 0;
+            position: relative;
+        }
+        .quote-block::before {
+            content: '"'; position: absolute; top: 10px; left: 20px;
+            font-size: 4rem; color: rgba(212,168,67,0.15); line-height: 1;
+            font-family: Georgia, serif;
+        }
+        .quote-text {
+            font-size: 1.15rem; color: rgba(255,255,255,0.7);
+            line-height: 2; font-style: italic; text-indent: 2em;
+        }
+        .quote-author {
+            text-align: right; margin-top: 15px;
+            font-size: 0.9rem; color: var(--gold);
+        }
+
+        /* 标签云 */
+        .tags-section {
+            max-width: 900px; margin: 50px auto; text-align: center;
+        }
+        .tags-label {
+            font-size: 0.8rem; color: rgba(255,255,255,0.4);
+            letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px;
+        }
+        .tags-cloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .tag-item {
+            padding: 8px 20px; border-radius: 25px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.6); font-size: 0.85rem;
+            transition: all 0.3s ease; cursor: default;
+        }
+        .tag-item:hover {
+            border-color: rgba(212,168,67,0.4);
+            color: #fff;
+            background: linear-gradient(135deg, rgba(212,168,67,0.1), rgba(233,30,99,0.1));
+            transform: translateY(-3px);
+        }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            text-align: center; padding: 30px 20px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.9rem; color: rgba(255,255,255,0.3); margin-top: 60px;
+        }
+
+        /* ========== 动画 ========== */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        .fade-in { animation: fadeInUp 0.8s ease forwards; }
+        .fade-left { animation: fadeInLeft 0.8s ease forwards; }
+        .fade-right { animation: fadeInRight 0.8s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+        /* ========== 响应式 ========== */
+        @media screen and (max-width: 768px) {
+            .nav-links {
+                position: fixed; top: 70px; left: 0; right: 0;
+                background: rgba(15,15,26,0.98); backdrop-filter: blur(20px);
+                flex-direction: column; align-items: center; padding: 20px 0; gap: 0;
+                transform: translateY(-150%); transition: transform 0.3s ease;
+                border-bottom: 1px solid rgba(255,255,255,0.06);
+            }
+            .nav-links.active { transform: translateY(0); }
+            .nav-links li { width: 100%; text-align: center; }
+            .nav-links a { display: block; padding: 15px; border-radius: 0; }
+            .hamburger { display: flex; }
+            .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .hamburger.active span:nth-child(2) { opacity: 0; }
+            .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+
+            .page-title { font-size: 2.2rem; }
+            .page-subtitle { font-size: 0.85rem; letter-spacing: 4px; }
+
+            .timeline::before { left: 20px; }
+            .timeline-item, .timeline-item:nth-child(even) {
+                justify-content: flex-start; padding-right: 0; padding-left: 50px;
+            }
+            .timeline-dot { left: 20px; }
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-right: 0; margin-left: 0; max-width: 100%;
+            }
+            .quote-block { padding: 30px 25px; margin: 40px 20px; }
+            .quote-text { font-size: 1rem; }
+        }
+        @media screen and (max-width: 480px) {
+            .page-title { font-size: 1.8rem; }
+            .timeline-content { padding: 20px; }
+            .timeline-title { font-size: 1.05rem; }
+            .timeline-text { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子画布 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="首页.html" class="logo">张悦</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="首页.html">首页</a></li>
+                <li><a href="关于我.html">关于我</a></li>
+                <li><a href="精选作品.html">精选作品</a></li>
+                <li><a href="我的思考笔记.html" class="active">我的思考笔记</a></li>
+                <li><a href="联系我.html">联系我</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- 页面标题 -->
+            <div class="page-header fade-in">
+                <h1 class="page-title">思考笔记</h1>
+                <p class="page-subtitle">Design Thinking</p>
+                <div class="page-title-decoration">
+                    <span class="line"></span>
+                    <span class="diamond"></span>
+                    <span class="line"></span>
+                </div>
+            </div>
+
+            <!-- 时间线 -->
+            <div class="timeline">
+                <div class="timeline-item fade-left delay-1">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">初识设计</div>
+                        <h3 class="timeline-title">从"视觉美化"到"解决问题"</h3>
+                        <p class="timeline-text">
+                            在接触视觉传达与交互设计之前，我对设计的理解更多停留在<strong>"视觉美化"</strong>的层面，认为优秀的设计就是色彩搭配和谐、图形精致。但随着专业学习的深入，我逐渐意识到，设计的核心价值在于<strong>"解决问题"</strong>。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item fade-right delay-2">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">实践反思</div>
+                        <h3 class="timeline-title">美感与功能的平衡</h3>
+                        <p class="timeline-text">
+                            无论是APP界面的按钮布局，还是品牌视觉的符号提炼，最终都要回归到<strong>"用户能否高效使用""信息能否清晰传递"</strong>这一根本问题上。例如在设计健康类APP时，最初我过于追求界面的视觉冲击力，使用了大量高饱和度的渐变色，但在用户测试中发现，这种设计反而导致信息层级混乱。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item fade-left delay-3">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">灵感来源</div>
+                        <h3 class="timeline-title">理性与感性的博弈</h3>
+                        <p class="timeline-text">
+                            回看这一天的记录——从街头故障的霓虹招牌，到工作室里对<strong>"呼吸感"</strong>的焦虑，再到Three.js中光影与剪纸的碰撞——它们看似零散，却都指向同一个核心：设计，是<strong>理性与感性的博弈</strong>，是秩序与意外的共舞。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="timeline-item fade-right delay-4">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">未来展望</div>
+                        <h3 class="timeline-title">传统与数字的交汇</h3>
+                        <p class="timeline-text">
+                            作为视觉传达与交互设计的学生，我们正站在一个奇妙的十字路口：一边是<strong>传承千年的视觉语言</strong>（就像今天看到的瓦当纹样），一边是<strong>不断迭代的数字技术</strong>。或许，最好的设计，就是让传统在数字的土壤里长出新的根系，让技术拥有触动人心的温度。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 引用块 -->
+            <div class="quote-block fade-in">
+                <p class="quote-text">
+                    我们总在追求"正确"的视觉层级、流畅的交互逻辑，但真正让一个作品活起来的，往往是那些无法被栅格框住的瞬间——是坏掉的笔画，是手绘时的颤抖，是光影里的一丝噪点。
+                </p>
+                <p class="quote-author">—— 张悦的设计感悟</p>
+            </div>
+
+            <!-- 标签云 -->
+            <div class="tags-section fade-in">
+                <p class="tags-label">关键词</p>
+                <div class="tags-cloud">
+                    <span class="tag-item">视觉传达</span>
+                    <span class="tag-item">交互设计</span>
+                    <span class="tag-item">用户体验</span>
+                    <span class="tag-item">UI/UX</span>
+                    <span class="tag-item">品牌重塑</span>
+                    <span class="tag-item">数字技术</span>
+                    <span class="tag-item">传统文化</span>
+                    <span class="tag-item">设计思维</span>
+                    <span class="tag-item">理性与感性</span>
+                    <span class="tag-item">创新实践</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">&copy; 2026 张悦 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集</footer>
+
+    <script>
+        // 汉堡菜单
+        document.getElementById('hamburger').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        // ===== 粒子动画 =====
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = document.body.scrollHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(255,255,255,${0.06 * (1 - dist / 120)})`;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    </script>
+</body>
+</html>
